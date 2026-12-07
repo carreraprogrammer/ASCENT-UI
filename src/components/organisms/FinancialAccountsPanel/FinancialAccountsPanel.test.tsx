@@ -50,4 +50,14 @@ describe('FinancialAccountsPanel (ASC-6)', () => {
     expect(screen.getByRole('button', { name: 'Nueva cuenta' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Trasladar' })).toBeInTheDocument();
   });
+
+  it('no deja editar la Principal mientras llega sin id (aún no hay cuentas creadas)', async () => {
+    fetchFinancialAccounts.mockResolvedValue({
+      data: [{ id: '', attributes: { ...RESPONSE.data[0].attributes } }],
+      meta: { main_currency: 'COP', total_cop: 1200000, note: null },
+    });
+    render(<FinancialAccountsPanel />);
+    const principal = await screen.findByTestId('financial-account-principal');
+    expect(principal).toBeDisabled();
+  });
 });

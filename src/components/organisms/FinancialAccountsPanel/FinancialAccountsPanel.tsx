@@ -89,11 +89,14 @@ export const FinancialAccountsPanel = () => {
             const foreign = attr.currency !== 'COP';
             return (
               <button
-                key={account.id}
+                key={account.id || 'principal'}
                 type="button"
                 className={styles.row}
-                data-testid={`financial-account-${account.id}`}
-                onClick={() => setModal({ type: 'account', account })}
+                data-testid={`financial-account-${account.id || 'principal'}`}
+                // La Principal llega sin id mientras no se cree ninguna cuenta (la API no escribe en un GET):
+                // todavía no se puede editar.
+                disabled={!account.id}
+                onClick={() => account.id && setModal({ type: 'account', account })}
               >
                 <span className={styles.rowMain}>
                   <span className={styles.rowName}>{attr.name}</span>
