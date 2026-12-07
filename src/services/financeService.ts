@@ -43,6 +43,13 @@ import type {
   TransactionUpdatePayload,
   WizardData,
   NightAnalysisTransactionContext,
+  AccountTransfer,
+  AccountTransferPayload,
+  ExchangeRateInfo,
+  FinancialAccount,
+  FinancialAccountPayload,
+  FinancialAccountsResponse,
+  InitialBalancePayload,
 } from '../types/finance.types';
 
 const now = new Date();
@@ -214,6 +221,45 @@ export const financeService = {
 
   async deleteIncomeSource(id: string): Promise<void> {
     await api.delete(`/api/v1/income_sources/${id}`);
+  },
+
+  // ── ASC-6: cuentas en varias monedas ──
+  async fetchFinancialAccounts(includeArchived?: boolean): Promise<FinancialAccountsResponse> {
+    const { data } = await api.get('/api/v1/financial_accounts', {
+      params: { include_archived: includeArchived ? 'true' : undefined },
+    });
+    const collection = normalizeCollection<FinancialAccount['attributes']>(data);
+    const meta = ((data ?? {}) as { meta?: FinancialAccountsResponse['meta'] }).meta;
+    return {
+      data: collection.data as FinancialAccount[],
+      meta: meta ?? { main_currency: 'COP', total_cop: 0, note: null },
+    };
+  },
+
+  async createFinancialAccount(payload: FinancialAccountPayload): Promise<FinancialAccount> {
+    const { data } = await api.post('/api/v1/financial_accounts', payload);
+    return normalizeSingle<FinancialAccount['attributes']>(data) as FinancialAccount;
+  },
+
+  async updateFinancialAccount(id: string, payload: Partial<FinancialAccountPayload>): Promise<FinancialAccount> {
+    const { data } = await api.patch(`/api/v1/financial_accounts/${id}`, payload);
+    return normalizeSingle<FinancialAccount['attributes']>(data) as FinancialAccount;
+  },
+
+  /** El saldo inicial es un ajuste de saldo (balance_adjustments), nunca una transacción. */
+  async recordInitialBalance(id: string, payload: InitialBalancePayload): Promise<void> {
+    await api.post(`/api/v1/financial_accounts/${id}/initial_balance`, payload);
+  },
+
+  /** Traslado entre cuentas propias: no es ingreso ni gasto. Idempotente por client_key. */
+  async createAccountTransfer(payload: AccountTransferPayload): Promise<AccountTransfer> {
+    const { data } = await api.post('/api/v1/account_transfers', payload);
+    return normalizeSingle<AccountTransfer['attributes']>(data) as AccountTransfer;
+  },
+
+  async fetchExchangeRate(currency: string, date?: string): Promise<ExchangeRateInfo> {
+    const { data } = await api.get('/api/v1/exchange_rates', { params: { currency, date } });
+    return (data as { data: ExchangeRateInfo }).data;
   },
 
   async fetchFinancialContext(): Promise<FinancialContextSummary | null> {

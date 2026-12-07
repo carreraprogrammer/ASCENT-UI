@@ -73,6 +73,10 @@ export const TransactionSlidingCard = ({ transaction, category, linkedLabel, onE
   const iconData = resolveNamedIcon(category.subcategoryIcon ?? category.categoryIcon);
   const isIncome = type === 'income';
   const isGrouped = variant === 'grouped';
+  const { currency, original_amount: originalAmount } = transaction.attributes;
+  const originalLabel = currency && currency !== 'COP' && originalAmount != null
+    ? `${new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(originalAmount)} ${currency}`
+    : null;
   const paymentLabel = transaction.attributes.payment_source
     ? paymentSourceLabels[transaction.attributes.payment_source]
     : null;
@@ -159,6 +163,10 @@ export const TransactionSlidingCard = ({ transaction, category, linkedLabel, onE
             <strong className={[styles.amount, isIncome ? styles.amountIncome : ''].filter(Boolean).join(' ')}>
               {isIncome ? '+' : '-'}{formatCurrencyCompact(transaction.attributes.amount)}
             </strong>
+            {/* ASC-6: en otra moneda, el monto original junto al equivalente en COP. */}
+            {originalLabel ? (
+              <span className={styles.originalAmount} data-testid="original-amount">{originalLabel}</span>
+            ) : null}
             {!isGrouped ? (
               <span className={`${styles.status} ${styles[`status_${status}`] ?? ''}`}>
                 {statusLabels[status] ?? status}
