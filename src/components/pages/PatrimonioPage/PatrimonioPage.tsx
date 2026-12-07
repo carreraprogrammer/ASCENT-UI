@@ -4,7 +4,6 @@ import { useHistory } from 'react-router-dom';
 import { AppLayout } from '../../templates/AppLayout';
 import { Spinner } from '../../atoms/Spinner';
 import { ErrorState } from '../../molecules/ErrorState';
-import { FinancialAccountsPanel } from '../../organisms/FinancialAccountsPanel';
 import { financeService } from '../../../services/financeService';
 import { normalizeFlexibleLabel } from '../../../utils/categoryLabels';
 import { formatCurrencyCompact } from '../../../utils/formatCurrency';
@@ -12,7 +11,7 @@ import pageStyles from '../FinancePage.module.css';
 import type { Debt, IncomeSource, RecurringObligation } from '../../../types/finance.types';
 import styles from './PatrimonioPage.module.css';
 
-type View = 'ingresos' | 'recurrentes' | 'deudas' | 'cuentas';
+type View = 'ingresos' | 'recurrentes' | 'deudas';
 
 const debtTypeLabel: Record<string, string> = {
   credit_card:      'Tarjeta de crédito',
@@ -109,20 +108,10 @@ export const EstructuraContent = () => {
           >
             Deudas
           </button>
-          {/* ASC-6: cuentas en varias monedas (saldo por cuenta en su moneda, total en COP). */}
-          <button
-            type="button"
-            className={[pageStyles.detailTabBtn, view === 'cuentas' ? pageStyles.detailTabBtnActive : ''].filter(Boolean).join(' ')}
-            onClick={() => setView('cuentas')}
-          >
-            Cuentas
-          </button>
         </div>
 
-        {view === 'cuentas' ? <FinancialAccountsPanel /> : null}
-
-        {view !== 'cuentas' && loading ? <div className={styles.centeredState}><Spinner size="lg" /></div> : null}
-        {view !== 'cuentas' && !loading && error ? <ErrorState message={error} onRetry={() => void load()} /> : null}
+        {loading ? <div className={styles.centeredState}><Spinner size="lg" /></div> : null}
+        {!loading && error ? <ErrorState message={error} onRetry={() => void load()} /> : null}
 
         {/* ── Vista: Ingresos ── */}
         {!loading && !error && view === 'ingresos' ? (

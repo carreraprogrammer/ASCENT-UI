@@ -19,6 +19,7 @@ import desk from './ProfileDesktop.module.css';
 import { useDesktopLayout } from '../../../hooks/useDesktopLayout';
 import { InstButton } from '../../atoms/Inst';
 import { InstKeyValue, InstNote, InstPageHeader, InstSection } from '../../molecules/Inst';
+import { FinancialAccountsPanel } from '../../organisms/FinancialAccountsPanel';
 
 interface FinancialCtx {
   phase?: string | null;
@@ -327,6 +328,11 @@ export const ProfileContent = () => {
           </InstSection>
         ) : null}
 
+        {/* ASC-6: cuentas en varias monedas (saldo en su moneda, total en COP con la TRM del día). */}
+        <InstSection title="Cuentas y monedas">
+          <FinancialAccountsPanel />
+        </InstSection>
+
         <InstSection title="Contexto financiero">
           {contextLoading ? <InstNote>Cargando contexto financiero…</InstNote>
             : contextError ? <InstNote error>{contextError}</InstNote>
@@ -513,6 +519,10 @@ export const ProfileContent = () => {
                 </div>
               )}
             </DataState>
+
+            {/* ASC-6: cuentas en varias monedas. */}
+            <span className={styles.eyebrow} style={{ marginTop: '8px' }}>Cuentas y monedas</span>
+            <FinancialAccountsPanel />
           </aside>
 
           {/* ── Right: edit form ── */}
