@@ -1,0 +1,81 @@
+/* ASC-6: cuentas en varias monedas. Mismo lenguaje "Instrumento" que Estructura: líneas, no sombras; cifras en mono. */
+.section { display: grid; gap: 12px; }
+.centered { display: grid; place-items: center; min-height: 30vh; }
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--surface-border-muted);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--ink) 2%, transparent);
+}
+.label, .eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--text-on-surface-muted);
+}
+.total {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--color-text-primary);
+}
+.note { font-size: 12px; color: var(--text-on-surface-muted); }
+.empty { margin: 0; color: var(--text-on-surface-muted); font-size: 14px; padding: 24px 0; text-align: center; }
+
+.list { display: grid; gap: 8px; }
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--surface-border-muted);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--ink) 2%, transparent);
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.row:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.rowMain { display: grid; gap: 2px; min-width: 0; }
+.rowName {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rowSub { font-size: 12px; color: var(--text-on-surface-muted); }
+.rowRight { display: grid; gap: 2px; text-align: right; flex: 0 0 auto; }
+.amount, .amountLiability {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--color-text-primary);
+}
+.amountLiability { color: var(--color-expense, var(--data-lexical)); }
+
+.actions { display: flex; gap: 16px; }
+.link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-brand);
+  cursor: pointer;
+  letter-spacing: 0.01em;
+}

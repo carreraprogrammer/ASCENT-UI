@@ -342,6 +342,11 @@ export interface Transaction {
     metadata?: Record<string, unknown> | null;
     covers_period_month?: number | null;
     covers_period_year?: number | null;
+    // ASC-6: amount sigue en COP; en otra moneda viene el monto original y su tasa.
+    currency?: string | null;
+    original_amount?: number | null;
+    exchange_rate?: number | null;
+    financial_account_id?: number | null;
     created_at?: string;
     updated_at?: string;
   };
@@ -1118,4 +1123,99 @@ export interface AgentUiEvent {
   payload: AgentUiEventPayload;
   session_id?: string;
   created_at: string;
+}
+
+// ── ASC-6: cuentas en varias monedas ────────────────────────────────────────
+// La moneda principal es COP. Cada cuenta tiene su moneda y su tipo (activo/pasivo; el pasivo
+// queda listo para el ticket de tarjeta). Los montos nativos son decimales; los de COP, enteros.
+export type AccountCurrency = 'COP' | 'USD';
+export type AccountKind = 'asset' | 'liability';
+
+export interface ExchangeRateInfo {
+  currency: string;
+  rate: number;
+  rate_date: string;
+  source_date: string;
+  /** true = ese día no hubo TRM y se usó la del último día hábil (source_date). */
+  fallback: boolean;
+  source: string;
+}
+
+export interface FinancialAccount {
+  id: string;
+  type?: string;
+  attributes: {
+    name: string;
+    currency: AccountCurrency;
+    kind: AccountKind;
+    institution?: string | null;
+    is_default: boolean;
+    archived: boolean;
+    balance: number;
+    balance_cop: number | null;
+    exchange_rate: ExchangeRateInfo | null;
+  };
+}
+
+export interface FinancialAccountsMeta {
+  main_currency: string;
+  total_cop: number;
+  assets_cop?: number;
+  liabilities_cop?: number;
+  note?: string | null;
+}
+
+export interface FinancialAccountsResponse {
+  data: FinancialAccount[];
+  meta: FinancialAccountsMeta;
+}
+
+export interface FinancialAccountPayload {
+  name: string;
+  currency?: AccountCurrency;
+  kind?: AccountKind;
+  institution?: string | null;
+  archived?: boolean;
+  initial_balance?: number;
+  initial_balance_date?: string;
+}
+
+export interface InitialBalancePayload {
+  amount: number;
+  date?: string;
+  description?: string;
+  client_key?: string;
+}
+
+export interface AccountTransferPayload {
+  from_account_id: number;
+  to_account_id: number;
+  from_amount: number;
+  to_amount?: number;
+  date: string;
+  description?: string;
+  fee_amount?: number | null;
+  /** Llave de idempotencia: la misma en los reintentos de un mismo envío. */
+  client_key: string;
+}
+
+export interface AccountTransfer {
+  id: string;
+  type?: string;
+  attributes: {
+    from_account_id: number;
+    to_account_id: number;
+    from_currency: AccountCurrency;
+    to_currency: AccountCurrency;
+    from_amount: number;
+    to_amount: number;
+    implied_rate: number | null;
+    reference_rate: ExchangeRateInfo | null;
+    fee_amount_cop: number | null;
+    fee_transaction_id: number | null;
+    date: string;
+    description?: string | null;
+    client_key: string;
+    created: boolean;
+  };
 }

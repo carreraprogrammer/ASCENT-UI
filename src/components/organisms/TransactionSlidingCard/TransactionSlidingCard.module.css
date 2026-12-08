@@ -277,3 +277,10 @@
   border-color: var(--cat-color, var(--color-primary));
   background: color-mix(in srgb, var(--cat-color, var(--color-primary)) 14%, transparent);
 }
+
+/* ASC-6: monto original de un movimiento en otra moneda (mono, discreto). */
+.originalAmount {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-on-surface-muted);
+}
