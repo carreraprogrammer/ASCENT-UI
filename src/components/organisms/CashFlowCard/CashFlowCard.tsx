@@ -34,7 +34,7 @@ const TEXTS = {
     mPesos: 'Pesos disponibles',
     mDollars: 'Dólares a TRM',
     mIncome: 'Ingresos esperados',
-    mExtraordinary: 'incluye extraordinarios',
+    mExtraordinary: 'Extraordinarios',
     mUsd: 'USD esperados',
     mObligations: 'Obligaciones pendientes',
     mCards: 'Tarjeta por pagar',
@@ -68,7 +68,7 @@ const TEXTS = {
     mPesos: 'Available pesos',
     mDollars: 'Dollars at TRM',
     mIncome: 'Expected income',
-    mExtraordinary: 'includes extraordinary',
+    mExtraordinary: 'Extraordinary',
     mUsd: 'Expected USD',
     mObligations: 'Pending obligations',
     mCards: 'Credit card balance',
@@ -103,6 +103,10 @@ export const CashFlowCard = ({ data, locale = 'es' }: CashFlowCardProps) => {
 
   const usd = (n: number) =>
     `${new Intl.NumberFormat(t.numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)} USD`;
+
+  // Cifras de la fórmula del margen: en inglés con separadores de miles en-US.
+  const fcop = (n: number) =>
+    locale === 'en' ? `$ ${new Intl.NumberFormat(t.numberLocale, { maximumFractionDigits: 0 }).format(n)}` : cop(n);
 
   const longDate = (iso: string | null | undefined): string => {
     const m = iso?.match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -198,11 +202,11 @@ export const CashFlowCard = ({ data, locale = 'es' }: CashFlowCardProps) => {
           {newFormula ? (
             <>
               {fin.formula}.{' '}
-              {t.mPesos} {cop(data.pesos_disponibles)} + {t.mDollars} {cop(fin.dolares_cop ?? dolares.equivalente_cop)}
-              {' '}+ {t.mIncome} {cop(fin.ingresos)}
-              {fin.ingresos_extraordinarios ? ` (${t.mExtraordinary} ${cop(fin.ingresos_extraordinarios)})` : ''}
-              {' '}+ {t.mUsd} {usd(fin.ingresos_esperados_usd ?? 0)} ≈ {cop(fin.ingresos_esperados_usd_cop ?? 0)}
-              {' '}− {t.mObligations} {cop(fin.obligaciones)} − {t.mCards} {cop(fin.debito_tarjeta)}
+              {t.mPesos} {fcop(data.pesos_disponibles)} + {t.mDollars} {fcop(fin.dolares_cop ?? dolares.equivalente_cop)}
+              {' '}+ {t.mIncome} {fcop(fin.ingresos)}
+              {fin.ingresos_extraordinarios ? ` + ${t.mExtraordinary} ${fcop(fin.ingresos_extraordinarios)}` : ''}
+              {' '}+ {t.mUsd} {usd(fin.ingresos_esperados_usd ?? 0)} ≈ {fcop(fin.ingresos_esperados_usd_cop ?? 0)}
+              {' '}− {t.mObligations} {fcop(fin.obligaciones)} − {t.mCards} {fcop(fin.debito_tarjeta)}
             </>
           ) : (
             <>

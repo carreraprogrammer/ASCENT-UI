@@ -5,7 +5,6 @@ import { CrudModal } from '../../molecules/CrudModal';
 import { ErrorState } from '../../molecules/ErrorState';
 import { AccountTransferComposer } from '../AccountTransferComposer';
 import { FinancialAccountComposer } from '../FinancialAccountComposer';
-import { useDesktopLayout } from '../../../hooks/useDesktopLayout';
 import { financeService } from '../../../services/financeService';
 import type {
   AccountTransferPayload,
@@ -27,7 +26,6 @@ const ACCOUNT_SUBTITLE = 'Moneda, tipo, saldo inicial y fechas de la tarjeta';
 const fractionDigits = (currency: string) => (currency === 'COP' ? 0 : 2);
 
 export const FinancialAccountsPanel = () => {
-  const desktop = useDesktopLayout();
   const [data, setData] = useState<FinancialAccountsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -164,12 +162,13 @@ export const FinancialAccountsPanel = () => {
         ) : null}
       </div>
 
-      {/* ASC-10: en móvil el editor va en línea (la hoja IonModal no recibe eventos de React en pruebas ni
-          deja ver la tarjeta editada al lado); en escritorio sigue el panel lateral. */}
-      {modal?.type === 'account' && !desktop ? (
-        <section className={styles.editor} aria-label={accountTitle}>
-          <h3 className={styles.editorTitle}>{accountTitle}</h3>
-          <p className={styles.note}>{ACCOUNT_SUBTITLE}</p>
+      <CrudModal
+        isOpen={modal?.type === 'account'}
+        title={accountTitle}
+        subtitle={ACCOUNT_SUBTITLE}
+        onClose={close}
+      >
+        {modal?.type === 'account' ? (
           <FinancialAccountComposer
             account={modal.account}
             loading={saving}
@@ -177,26 +176,8 @@ export const FinancialAccountsPanel = () => {
             onUpdate={handleUpdate}
             onCancel={close}
           />
-        </section>
-      ) : null}
-      {desktop ? (
-        <CrudModal
-          isOpen={modal?.type === 'account'}
-          title={accountTitle}
-          subtitle={ACCOUNT_SUBTITLE}
-          onClose={close}
-        >
-          {modal?.type === 'account' ? (
-            <FinancialAccountComposer
-              account={modal.account}
-              loading={saving}
-              onCreate={handleCreate}
-              onUpdate={handleUpdate}
-              onCancel={close}
-            />
-          ) : null}
-        </CrudModal>
-      ) : null}
+        ) : null}
+      </CrudModal>
 
       <CrudModal
         isOpen={modal?.type === 'transfer'}

@@ -100,7 +100,8 @@ export const FinancialAccountComposer = ({
     setError(null);
   };
 
-  const handleSubmit = async () => {    if (!values.name.trim()) {
+  const handleSubmit = async () => {
+    if (!values.name.trim()) {
       setError('Escribe el nombre de la cuenta.');
       return;
     }
@@ -124,7 +125,8 @@ export const FinancialAccountComposer = ({
       if (values.initialBalanceDate) payload.initial_balance_date = values.initialBalanceDate;
     }
 
-    setError(null);    try {
+    setError(null);
+    try {
       if (account) {
         await onUpdate(account.id, payload);
       } else {

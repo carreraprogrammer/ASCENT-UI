@@ -215,7 +215,7 @@ export const ProfileContent = () => {
               <DynamicForm
                 schema={profileSchema}
                 initialValues={initialValues}
-                submitLabel="Guardar perfil"
+                submitLabel="Guardar cambios"
                 onSuccess={(response) => {
                   const attrs = (response as { data?: { attributes?: { name?: string; city?: string | null } } })
                     ?.data?.attributes;
@@ -539,7 +539,7 @@ export const ProfileContent = () => {
             <DynamicForm
               schema={profileSchema}
               initialValues={initialValues}
-              submitLabel="Guardar perfil"
+              submitLabel="Guardar cambios"
               onSuccess={(response) => {
                 const attrs = (response as { data?: { attributes?: { name?: string; city?: string | null } } })
                   ?.data?.attributes;
