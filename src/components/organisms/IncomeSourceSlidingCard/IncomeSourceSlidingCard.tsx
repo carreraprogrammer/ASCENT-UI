@@ -2,7 +2,7 @@ import { IonIcon, IonItem, IonItemSliding } from '@ionic/react';
 import { cashOutline } from 'ionicons/icons';
 import type { IncomeSource } from '../../../types/finance.types';
 import { cadenceLabel, classificationLabel, incomeWindowLabel, reliabilityLabel } from '../../../utils/incomeProfile';
-import { formatCurrencyCompact } from '../../../utils/formatCurrency';
+import { formatCurrencyCompact, formatCurrencyFull } from '../../../utils/formatCurrency';
 import { SlideActions } from '../../molecules/SlideActions';
 import styles from './IncomeSourceSlidingCard.module.css';
 
@@ -12,7 +12,13 @@ export interface IncomeSourceSlidingCardProps {
   onDelete: (source: IncomeSource) => void;
 }
 
-export const IncomeSourceSlidingCard = ({ source, onEdit, onDelete }: IncomeSourceSlidingCardProps) => (
+const usdLabel = (n: number, currency: string) =>
+  `${new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)} ${currency}`;
+
+export const IncomeSourceSlidingCard = ({ source, onEdit, onDelete }: IncomeSourceSlidingCardProps) => {
+  const { currency, expected_amount_cop: copEquivalent } = source.attributes;
+  const foreign = currency && currency !== 'COP' ? currency : null;
+  return (
   <IonItemSliding className={styles.sliding}>
     <IonItem className={styles.item} lines="none">
       <div className={styles.card} style={{ '--cat-color': 'var(--color-income)' } as React.CSSProperties}>
@@ -31,7 +37,16 @@ export const IncomeSourceSlidingCard = ({ source, onEdit, onDelete }: IncomeSour
           </span>
         </div>
         <div className={styles.secondary}>
-          <strong className={styles.amount}>{formatCurrencyCompact(source.attributes.expected_amount)}</strong>
+          {foreign ? (
+            <>
+              <strong className={styles.amount} data-testid="usd-amount">{usdLabel(source.attributes.expected_amount, foreign)}</strong>
+              {copEquivalent != null ? (
+                <span className={styles.label} data-testid="cop-equivalent">≈ {formatCurrencyFull(copEquivalent)}</span>
+              ) : null}
+            </>
+          ) : (
+            <strong className={styles.amount}>{formatCurrencyCompact(source.attributes.expected_amount)}</strong>
+          )}
           <span className={styles.label}>Mensual esperado</span>
         </div>
       </div>
@@ -42,4 +57,5 @@ export const IncomeSourceSlidingCard = ({ source, onEdit, onDelete }: IncomeSour
       { type: 'delete', onPress: () => onDelete(source) },
     ]} />
   </IonItemSliding>
-);
+  );
+};

@@ -1,5 +1,6 @@
 import { api } from './api';
 import type {
+  CashFlow,
   AgentInsight,
   NightAnalysis,
   AgentUiEvent,
@@ -101,6 +102,29 @@ const normalizeCollection = <T extends Record<string, unknown>>(
 const normalizeSingle = <T extends Record<string, unknown>>(payload: unknown): ResourceWithAttributes<T> => {
   const envelope = (payload ?? {}) as { data?: unknown };
   return normalizeResource<T>(envelope.data);
+};
+
+const toCashFlow = (payload: unknown): CashFlow => {
+  const root = payload as { data?: { attributes?: unknown } } | null;
+  const raw = (root?.data?.attributes ?? payload) as Record<string, unknown>;
+  const fin = (raw.hasta_fin_de_mes ?? {}) as Record<string, unknown>;
+  const margen = fin.margen_libre;
+  if (margen != null && typeof margen === 'object') {
+    const m = margen as Record<string, number>;
+    return {
+      ...(raw as unknown as CashFlow),
+      hasta_fin_de_mes: {
+        fecha: fin.fecha as string | undefined,
+        ingresos: m.ingresos_esperados ?? 0,
+        obligaciones: m.obligaciones_pendientes ?? 0,
+        debito_tarjeta: m.debito_tarjeta ?? 0,
+        margen_libre: m.valor ?? 0,
+        punto_mas_bajo: (fin.punto_mas_bajo ?? null) as CashFlow['hasta_fin_de_mes']['punto_mas_bajo'],
+        faltante: (fin.faltante ?? null) as CashFlow['hasta_fin_de_mes']['faltante'],
+      },
+    };
+  }
+  return raw as unknown as CashFlow;
 };
 
 export const financeService = {
@@ -255,6 +279,12 @@ export const financeService = {
   async createAccountTransfer(payload: AccountTransferPayload): Promise<AccountTransfer> {
     const { data } = await api.post('/api/v1/account_transfers', payload);
     return normalizeSingle<AccountTransfer['attributes']>(data) as AccountTransfer;
+  },
+
+  // ASC-8: GET /api/v1/cash_flow (JSON:API). Desenvuelve data.attributes y aplana margen_libre a la forma de la UI.
+  async fetchCashFlow(): Promise<CashFlow> {
+    const { data } = await api.get('/api/v1/cash_flow');
+    return toCashFlow(data);
   },
 
   async fetchExchangeRate(currency: string, date?: string): Promise<ExchangeRateInfo> {

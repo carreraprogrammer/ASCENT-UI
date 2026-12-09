@@ -512,6 +512,9 @@ export interface IncomeSource {
     expected_day_from: number;
     expected_day_to: number;
     expected_amount: number;
+    // ASC-8: fuente en otra moneda; expected_amount queda en esa moneda y el equivalente en COP viene aparte.
+    currency?: string | null;
+    expected_amount_cop?: number | null;
     is_variable: boolean;
     classification?: 'base' | 'variable' | 'seasonal' | 'one_time';
     cadence?: 'monthly' | 'biweekly' | 'weekly' | 'irregular';
@@ -1217,5 +1220,58 @@ export interface AccountTransfer {
     description?: string | null;
     client_key: string;
     created: boolean;
+  };
+}
+
+// ASC-8: flujo de caja (GET /api/v1/cash_flow), ya desenvuelto y mapeado a la forma de la UI.
+export interface CashFlowTarjeta {
+  financial_account_id?: number | null;
+  nombre: string;
+  terminacion: string;
+  saldo: number;
+  dia_debito?: number | null;
+  proximo_debito?: string | null;
+}
+
+export interface CashFlowDia {
+  fecha: string;
+  ingresos: number;
+  obligaciones: number;
+  debito_tarjeta: number;
+  saldo_cop: number;
+}
+
+export interface CashFlowFaltante {
+  monto: number;
+  fecha: string;
+}
+
+export interface CashFlowPuntoBajo {
+  fecha: string;
+  saldo: number;
+}
+
+export interface CashFlow {
+  fecha?: string;
+  pesos_disponibles: number;
+  dolares: { monto_usd: number; equivalente_cop: number; trm: number; fecha_trm: string | null };
+  tarjeta_por_pagar: {
+    total: number;
+    por_tarjeta: CashFlowTarjeta[];
+    proximo_debito: string | null;
+  };
+  neto_hoy: number;
+  proyeccion: CashFlowDia[];
+  proximo_ingreso: { fecha: string; fuente: string } | null;
+  punto_mas_bajo: CashFlowPuntoBajo | null;
+  faltante: CashFlowFaltante | null;
+  hasta_fin_de_mes: {
+    fecha?: string;
+    ingresos: number;
+    obligaciones: number;
+    debito_tarjeta: number;
+    margen_libre: number;
+    punto_mas_bajo: CashFlowPuntoBajo | null;
+    faltante: CashFlowFaltante | null;
   };
 }
