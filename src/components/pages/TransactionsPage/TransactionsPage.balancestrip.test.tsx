@@ -6,6 +6,7 @@ import { vi } from 'vitest';
 import { AgentUIProvider } from '../../../contexts/AgentUIContext';
 import { useAuthStore } from '../../../store/authStore';
 import { financeService } from '../../../services/financeService';
+import { useEmailConnectionStore } from '../../../store/emailConnectionStore';
 import { CASH_FLOW_OK } from '../../../../tests/fixtures/cash-flow';
 import { SUMMARY_SINTETICO } from '../../../../tests/fixtures/balance-strip';
 import { mockMedia } from '../../../../tests/helpers/media';
@@ -42,6 +43,10 @@ describe('ASC-11 CA6: TransactionsPage (escritorio)', () => {
     vi.spyOn(financeService, 'fetchIncomeSources').mockResolvedValue({ data: [] } as never);
     vi.spyOn(financeService, 'fetchRecurringObligations').mockResolvedValue({ data: [] } as never);
     vi.spyOn(financeService, 'getSinkingFunds').mockResolvedValue({ data: [] } as never);
+    // La franja de estado del layout (useInstStatus) hace lecturas propias: se simulan para no abrir red real.
+    vi.spyOn(financeService, 'fetchLatestNightAnalysis').mockResolvedValue(null as never);
+    vi.spyOn(financeService, 'fetchPendingTransactions').mockResolvedValue({ data: [] } as never);
+    useEmailConnectionStore.setState({ fetchStatus: vi.fn().mockResolvedValue(undefined) });
   });
   afterEach(() => { vi.restoreAllMocks(); });
 
