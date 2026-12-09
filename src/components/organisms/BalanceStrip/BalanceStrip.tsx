@@ -32,9 +32,11 @@ const currencyName = (code: string): string => (code === 'USD' ? 'Dólares' : co
 export const cashFlowToBalances = (cashFlow: CashFlow | null | undefined): BalanceStripProps => {
   if (!cashFlow) return { pesos: null, foreign: [] };
   const { dolares } = cashFlow;
+  // Sin cuentas en dólares la API devuelve monto 0 y tasa nula: no hay saldo extranjero que mostrar.
+  const hasUsd = dolares != null && dolares.trm != null && dolares.equivalente_cop != null;
   return {
     pesos: cashFlow.pesos_disponibles,
-    foreign: dolares
+    foreign: hasUsd
       ? [{
         code: 'USD',
         amount: dolares.monto_usd,

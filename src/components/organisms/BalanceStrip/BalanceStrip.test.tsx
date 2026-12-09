@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { PESOS_SINTETICOS, SALDO_EUR, SALDO_USD } from '../../../../tests/fixtures/balance-strip';
-import { BalanceStrip } from './BalanceStrip';
+import type { CashFlow } from '../../../types/finance.types';
+import { BalanceStrip, cashFlowToBalances } from './BalanceStrip';
 
 // ASC-11: línea de saldos. Los rótulos del diseño aprobado van en español (la app es es-CO); no hay variante en inglés.
 
@@ -73,5 +74,21 @@ describe('BalanceStrip', () => {
     const { container } = render(<BalanceStrip pesos={PESOS_SINTETICOS} foreign={[SALDO_USD]} />);
     expect(container.querySelector('[role]')).toBeNull();
     expect(container.querySelector('button, a, input, select, [tabindex]')).toBeNull();
+  });
+
+  it('ASC-11 CA2: una cuenta sin dólares (monto 0 y tasa nula en la API) no produce saldo extranjero', () => {
+    const sinDolares = {
+      pesos_disponibles: PESOS_SINTETICOS,
+      dolares: { monto_usd: 0, equivalente_cop: null, trm: null, fecha_trm: null },
+    } as unknown as CashFlow;
+    expect(cashFlowToBalances(sinDolares)).toEqual({ pesos: PESOS_SINTETICOS, foreign: [] });
+  });
+
+  it('ASC-11 CA1: con dólares y tasa, la API se traduce a un saldo en USD', () => {
+    const conDolares = {
+      pesos_disponibles: PESOS_SINTETICOS,
+      dolares: { monto_usd: 850, equivalente_cop: 3400000, trm: 4000, fecha_trm: '2026-12-08' },
+    } as unknown as CashFlow;
+    expect(cashFlowToBalances(conDolares).foreign).toEqual([SALDO_USD]);
   });
 });
