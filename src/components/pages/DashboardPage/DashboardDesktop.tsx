@@ -45,7 +45,7 @@ const movRow = (tx: Transaction, lookup: Record<string, CategoryLookupItem>): Re
 
 export const DashboardDesktop = ({
   greeting, summary, loading, error, onRetry, pending, recent, lookup, onReload,
-  health, statusLabel, ascent, oblItems, burn, onOpenFlow, onOpenObligations, onCustomize, planNotice, show,
+  health, statusLabel, ascent, oblItems, burn, onOpenFlow, onOpenObligations, onCustomize, planNotice, balances, show,
 }: {
   greeting: string;
   summary: SummaryResponse | null;
@@ -68,6 +68,8 @@ export const DashboardDesktop = ({
   onCustomize: () => void;
   /** "Tu plan de {mes} está listo para revisar", cuando el plan espera confirmación. */
   planNotice: { label: string; onReview: () => void } | null;
+  /** ASC-11: línea de saldos, pegada bajo la banda de estado. */
+  balances: ReactNode;
   show: { status: boolean; ascent: boolean; stats: boolean; obligations: boolean; txns: boolean };
 }) => {
   const history = useHistory();
@@ -129,6 +131,8 @@ export const DashboardDesktop = ({
         <span className={styles.flex} />
         <InstLink onClick={onOpenFlow}>Ver análisis</InstLink>
       </InstBand> : null}
+
+      {show.status ? balances : null}
 
       {show.ascent || show.stats || show.obligations ? <div className={`${styles.grid} ${show.ascent ? '' : styles.gridSide}`}>
         {show.ascent ? <div className={styles.left}>{ascent}</div> : null}

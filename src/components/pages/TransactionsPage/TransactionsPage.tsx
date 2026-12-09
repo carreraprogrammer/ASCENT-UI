@@ -23,6 +23,8 @@ import { useAgentUI } from '../../../contexts/AgentUIContext';
 import { initialTransactionFilters, useTransactionsPage } from '../../../hooks/useTransactionsPage';
 import { formatCurrencyCompact, formatCurrencyFull } from '../../../utils/formatCurrency';
 import { financeService } from '../../../services/financeService';
+import { BalanceStrip, cashFlowToBalances } from '../../organisms/BalanceStrip';
+import { useCashFlowBalances } from '../../../hooks/useCashFlowBalances';
 import { useDesktopLayout } from '../../../hooks/useDesktopLayout';
 import formStyles from '../../organisms/ComposerForm.module.css';
 import styles from '../FinancePage.module.css';
@@ -214,6 +216,7 @@ export const TransactionsContent = () => {
   } = useTransactionsPage();
 
   const { dataVersion } = useAgentUI();
+  const cashFlow = useCashFlowBalances();
   useEffect(() => { if (dataVersion > 0) void reload(); }, [dataVersion]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadLinkOptions = useCallback(async () => {
@@ -934,6 +937,7 @@ export const TransactionsContent = () => {
         sub="Flujo del mes: lo que entró, lo que salió y de dónde vino cada dato"
         actions={<InstButton primary onClick={openNew}>+ Nueva transacción</InstButton>}
       />
+      <BalanceStrip {...cashFlowToBalances(cashFlow)} />
       {/* Mientras carga, las cifras dicen "—": un cero parecería un dato (auditoría TCW-5, hallazgo 3). */}
       <InstStats items={[
         { label: 'Ingresos', value: loading ? '—' : fmtAmount(metrics.incomeTotal), sub: monthLong(period) },
