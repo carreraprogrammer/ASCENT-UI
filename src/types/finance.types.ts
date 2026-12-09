@@ -573,8 +573,13 @@ export interface RecurringObligation {
     source_type?: 'Debt' | 'Investment' | null;
     source_id?: number | null;
     notes?: string | null;
+    payment_method?: PaymentMethod;
+    payment_card_id?: number | null;
+    payment_method_needs_review?: boolean;
   };
 }
+
+export type PaymentMethod = 'cash' | 'card';
 
 export interface RecurringObligationPayload {
   name: string;
@@ -587,6 +592,8 @@ export interface RecurringObligationPayload {
   source_type?: 'Debt' | 'Investment' | null;
   source_id?: number | null;
   notes?: string;
+  payment_method?: PaymentMethod;
+  payment_card_id?: number | null;
 }
 
 export interface PlannedExpense {
@@ -1157,6 +1164,12 @@ export interface FinancialAccount {
     balance: number;
     balance_cop: number | null;
     exchange_rate: ExchangeRateInfo | null;
+    // ASC-10: solo las tarjetas (kind 'liability') traen terminación y fechas.
+    terminacion?: string | null;
+    dia_corte?: number | null;
+    dia_limite_pago?: number | null;
+    dia_habitual_pago?: number | null;
+    fechas_supuestas?: boolean;
   };
 }
 
@@ -1181,6 +1194,10 @@ export interface FinancialAccountPayload {
   archived?: boolean;
   initial_balance?: number;
   initial_balance_date?: string;
+  terminacion?: string | null;
+  dia_corte?: number | null;
+  dia_limite_pago?: number | null;
+  dia_habitual_pago?: number | null;
 }
 
 export interface InitialBalancePayload {
@@ -1229,16 +1246,41 @@ export interface CashFlowTarjeta {
   nombre: string;
   terminacion: string;
   saldo: number;
+  /** Compatibilidad ASC-8 (la API los devuelve un ciclo más). */
   dia_debito?: number | null;
   proximo_debito?: string | null;
+  // ASC-10
+  dia_corte?: number | null;
+  dia_limite_pago?: number | null;
+  dia_habitual_pago?: number | null;
+  proximo_pago_habitual?: string | null;
+  limite_sin_intereses?: string | null;
+  pago_esperado_corte?: number | null;
 }
 
 export interface CashFlowDia {
   fecha: string;
   ingresos: number;
+  ingresos_usd?: number;
+  ingresos_usd_cop?: number;
+  ingresos_extraordinarios?: number;
   obligaciones: number;
+  obligaciones_tarjeta?: number;
   debito_tarjeta: number;
+  tarjeta_por_pagar?: number;
   saldo_cop: number;
+}
+
+export type CashFlowTitularTipo = 'convertir_usd' | 'faltante' | 'alcanza';
+
+export interface CashFlowTitular {
+  tipo: CashFlowTitularTipo;
+  faltante_cop: number;
+  fecha: string | null;
+  usd_a_convertir: number | null;
+  usd_disponibles: number;
+  texto: string;
+  texto_en: string;
 }
 
 export interface CashFlowFaltante {
@@ -1258,9 +1300,13 @@ export interface CashFlow {
   tarjeta_por_pagar: {
     total: number;
     por_tarjeta: CashFlowTarjeta[];
-    proximo_debito: string | null;
+    proximo_debito?: string | null;
+    proximo_pago_habitual?: string | null;
   };
   neto_hoy: number;
+  neto_total?: number;
+  neto_solo_pesos?: number;
+  titular?: CashFlowTitular | null;
   proyeccion: CashFlowDia[];
   proximo_ingreso: { fecha: string; fuente: string } | null;
   punto_mas_bajo: CashFlowPuntoBajo | null;
@@ -1271,6 +1317,11 @@ export interface CashFlow {
     obligaciones: number;
     debito_tarjeta: number;
     margen_libre: number;
+    formula?: string;
+    dolares_cop?: number;
+    ingresos_esperados_usd?: number;
+    ingresos_esperados_usd_cop?: number;
+    ingresos_extraordinarios?: number;
     punto_mas_bajo: CashFlowPuntoBajo | null;
     faltante: CashFlowFaltante | null;
   };
