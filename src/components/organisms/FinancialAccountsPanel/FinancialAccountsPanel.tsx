@@ -21,6 +21,8 @@ type ModalState = { type: 'account'; account: FinancialAccount | null } | { type
 const kindLabel = (account: FinancialAccount): string =>
   account.attributes.kind === 'liability' ? 'Pasivo' : 'Activo';
 
+const ACCOUNT_SUBTITLE = 'Moneda, tipo, saldo inicial y fechas de la tarjeta';
+
 const fractionDigits = (currency: string) => (currency === 'COP' ? 0 : 2);
 
 export const FinancialAccountsPanel = () => {
@@ -68,6 +70,7 @@ export const FinancialAccountsPanel = () => {
   if (error) return <ErrorState message={error} onRetry={() => void load()} />;
 
   const accounts = data?.data ?? [];
+  const accountTitle = modal?.type === 'account' && modal.account ? 'Editar cuenta' : 'Nueva cuenta';
 
   return (
     <div className={styles.section}>
@@ -105,6 +108,21 @@ export const FinancialAccountsPanel = () => {
                     {attr.institution ? ` · ${attr.institution}` : ''}
                     {attr.is_default ? ' · Principal' : ''}
                   </span>
+                  {attr.kind === 'liability' && attr.terminacion ? (
+                    <span className={styles.rowSub}>
+                      <span data-testid="account-terminacion">{attr.terminacion}</span>
+                      {attr.dia_corte != null ? <span data-testid="account-dia-corte"> · Corte: día {attr.dia_corte}</span> : null}
+                      {attr.dia_limite_pago != null ? (
+                        <span data-testid="account-dia-limite-pago"> · Límite de pago: día {attr.dia_limite_pago}</span>
+                      ) : null}
+                      {attr.dia_habitual_pago != null ? (
+                        <span data-testid="account-dia-habitual-pago"> · Sueles pagar el {attr.dia_habitual_pago}</span>
+                      ) : null}
+                      {attr.fechas_supuestas ? (
+                        <span data-testid="account-fechas-supuestas"> · Fechas supuestas, sin verificar</span>
+                      ) : null}
+                    </span>
+                  ) : null}
                   {foreign && attr.exchange_rate?.fallback ? (
                     <span className={styles.rowSub}>TRM del último día hábil ({attr.exchange_rate.source_date})</span>
                   ) : null}
@@ -146,8 +164,8 @@ export const FinancialAccountsPanel = () => {
 
       <CrudModal
         isOpen={modal?.type === 'account'}
-        title={modal?.type === 'account' && modal.account ? 'Editar cuenta' : 'Nueva cuenta'}
-        subtitle="Moneda, tipo y saldo inicial"
+        title={accountTitle}
+        subtitle={ACCOUNT_SUBTITLE}
         onClose={close}
       >
         {modal?.type === 'account' ? (

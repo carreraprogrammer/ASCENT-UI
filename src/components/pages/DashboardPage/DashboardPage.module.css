@@ -967,7 +967,3 @@
   :is(.dkGrid, .dkAscent) .d2MtnAvatar[data-desktop] { transform: translate(-50%, -88%); }
   :is(.dkGrid, .dkAscent) .d2MtnFlag[data-desktop] { transform: translate(-12%, -94%); }
 }
-
-.cashFlowSlot {
-  padding: 16px 16px 0;
-}

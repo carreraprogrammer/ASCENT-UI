@@ -1,5 +1,5 @@
-// ASC-8 CA4: el panel muestra la tarjeta de flujo de caja con las mismas cifras que el endpoint.
-// Contrato: useDashboardData devuelve `cashFlow` (respuesta de GET /api/v1/cash_flow).
+// El panel no monta la tarjeta de flujo de caja: se retiró del dashboard porque alteraba su diseño.
+// El dato sigue disponible por GET /api/v1/cash_flow y por el cromo; el componente CashFlowCard se conserva.
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
@@ -18,18 +18,15 @@ vi.mock('../../../hooks/useDashboardData', () => ({
   }),
 }));
 
-describe('DashboardPage flujo de caja (ASC-8)', () => {
-  it('ASC-8 CA4: el panel muestra la tarjeta de flujo de caja con las cifras del endpoint', () => {
+describe('DashboardPage sin tarjeta de flujo de caja', () => {
+  it('no muestra la tarjeta de flujo de caja aunque el endpoint devuelva datos', () => {
     useAuthStore.setState({
       user: { id: 1, email: 'a', name: 'Alice', superAdmin: false, permissions: [] },
       accessToken: 'x', isAuthenticated: true, isLoading: false,
     });
     render(<MemoryRouter><AgentUIProvider><DashboardPage /></AgentUIProvider></MemoryRouter>);
-    const t = (id: string) => (screen.getByTestId(id).textContent ?? '').replace(/\s+/g, ' ');
-    expect(t('cash-flow-pesos')).toContain('$ 2.400.000');
-    expect(t('cash-flow-neto')).toContain('$ 1.300.000');
-    expect(t('cash-flow-tarjeta')).toContain('$ 1.100.000');
-    expect(t('cash-flow-dolares')).toMatch(/850,00 USD/);
-    expect(t('cash-flow-margen')).toContain('$ 2.800.000');
+    expect(screen.queryByTestId('cash-flow-pesos')).toBeNull();
+    expect(screen.queryByTestId('cash-flow-neto')).toBeNull();
+    expect(screen.queryByTestId('cash-flow-margen')).toBeNull();
   });
 });

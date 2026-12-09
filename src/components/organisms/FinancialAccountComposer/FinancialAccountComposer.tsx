@@ -31,6 +31,10 @@ interface Values {
   kind: AccountKind;
   initialBalance: number | '';
   initialBalanceDate: string;
+  terminacion: string;
+  diaCorte: number | '';
+  diaLimitePago: number | '';
+  diaHabitualPago: number | '';
 }
 
 const emptyValues: Values = {
@@ -40,6 +44,10 @@ const emptyValues: Values = {
   kind: 'asset',
   initialBalance: '',
   initialBalanceDate: '',
+  terminacion: '',
+  diaCorte: '',
+  diaLimitePago: '',
+  diaHabitualPago: '',
 };
 
 const valuesFromAccount = (account: FinancialAccount | null): Values => {
@@ -52,8 +60,14 @@ const valuesFromAccount = (account: FinancialAccount | null): Values => {
     kind: attr.kind,
     initialBalance: '',
     initialBalanceDate: '',
+    terminacion: attr.terminacion ?? '',
+    diaCorte: attr.dia_corte ?? '',
+    diaLimitePago: attr.dia_limite_pago ?? '',
+    diaHabitualPago: attr.dia_habitual_pago ?? '',
   };
 };
+
+const toDay = (value: number | ''): number | null => (value === '' ? null : Number(value));
 
 export interface FinancialAccountComposerProps {
   account?: FinancialAccount | null;
@@ -98,6 +112,13 @@ export const FinancialAccountComposer = ({
       kind: values.kind,
       institution: values.institution.trim() || null,
     };
+    // ASC-10: terminación y fechas solo aplican a las tarjetas (pasivos).
+    if (values.kind === 'liability') {
+      payload.terminacion = values.terminacion.trim() || null;
+      payload.dia_corte = toDay(values.diaCorte);
+      payload.dia_limite_pago = toDay(values.diaLimitePago);
+      payload.dia_habitual_pago = toDay(values.diaHabitualPago);
+    }
     // El saldo inicial solo se registra al crear (la API lo guarda como ajuste de saldo).
     if (!isEditing && values.initialBalance !== '' && Number(values.initialBalance) !== 0) {
       payload.initial_balance = Number(values.initialBalance);
@@ -169,6 +190,44 @@ export const FinancialAccountComposer = ({
               onChange={(institution) => setValues((current) => ({ ...current, institution }))}
             />
           </div>
+          {values.kind === 'liability' ? (
+            <>
+              <TextInput
+                name="financial-account-terminacion"
+                label="Terminación"
+                value={values.terminacion}
+                maxLength={4}
+                onChange={(terminacion) => setValues((current) => ({ ...current, terminacion }))}
+              />
+              <NumberInput
+                name="financial-account-dia-corte"
+                label="Día de corte"
+                value={values.diaCorte}
+                min={1}
+                max={31}
+                format="integer"
+                onChange={(diaCorte) => setValues((current) => ({ ...current, diaCorte }))}
+              />
+              <NumberInput
+                name="financial-account-dia-limite-pago"
+                label="Día límite de pago"
+                value={values.diaLimitePago}
+                min={1}
+                max={31}
+                format="integer"
+                onChange={(diaLimitePago) => setValues((current) => ({ ...current, diaLimitePago }))}
+              />
+              <NumberInput
+                name="financial-account-dia-habitual-pago"
+                label="Día en que sueles pagar"
+                value={values.diaHabitualPago}
+                min={1}
+                max={31}
+                format="integer"
+                onChange={(diaHabitualPago) => setValues((current) => ({ ...current, diaHabitualPago }))}
+              />
+            </>
+          ) : null}
           {!isEditing ? (
             <>
               <NumberInput
