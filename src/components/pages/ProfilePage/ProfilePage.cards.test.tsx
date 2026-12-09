@@ -23,6 +23,11 @@ vi.mock('../../../services/financeService', () => ({
 }));
 vi.mock('../../molecules/AgentEventRenderer', () => ({ AgentEventRenderer: () => null }));
 vi.mock('../../molecules/CompletenessIndicator', () => ({ CompletenessIndicator: () => null }));
+// La hoja IonModal no recibe eventos en jsdom: el modal se sustituye por un diálogo simple (el editor de producción sigue siendo CrudModal).
+vi.mock('../../molecules/CrudModal', () => ({
+  CrudModal: ({ isOpen, title, children }: { isOpen: boolean; title: string; children: React.ReactNode }) =>
+    isOpen ? <div role="dialog" aria-label={title}>{children}</div> : null,
+}));
 
 import { ProfilePage } from './ProfilePage';
 
@@ -92,24 +97,25 @@ describe('Mi perfil: Cuentas y monedas, fechas de la tarjeta (ASC-10 CA6)', () =
   it('ASC-10 CA6: editar la tarjeta precarga las cuatro cifras y guarda los cambios con updateFinancialAccount (PATCH)', async () => {
     renderProfile();
     await userEvent.click(await screen.findByTestId('financial-account-3'));
-    expect(screen.getByLabelText(/Terminación/)).toHaveValue('7248');
-    expect(screen.getByLabelText(/Día de corte/)).toHaveValue(24);
-    expect(screen.getByLabelText(/Día límite de pago/)).toHaveValue(10);
-    expect(screen.getByLabelText(/Día en que sueles pagar/)).toHaveValue(24);
+    const editor = within(await screen.findByRole('dialog', { name: 'Editar cuenta' }));
+    expect(editor.getByLabelText(/Terminación/)).toHaveValue('7248');
+    expect(editor.getByLabelText(/Día de corte/)).toHaveValue(24);
+    expect(editor.getByLabelText(/Día límite de pago/)).toHaveValue(10);
+    expect(editor.getByLabelText(/Día en que sueles pagar/)).toHaveValue(24);
 
-    const corte = screen.getByLabelText(/Día de corte/);
+    const corte = editor.getByLabelText(/Día de corte/);
     await userEvent.clear(corte);
     await userEvent.type(corte, '23');
-    const limite = screen.getByLabelText(/Día límite de pago/);
+    const limite = editor.getByLabelText(/Día límite de pago/);
     await userEvent.clear(limite);
     await userEvent.type(limite, '9');
-    const habitual = screen.getByLabelText(/Día en que sueles pagar/);
+    const habitual = editor.getByLabelText(/Día en que sueles pagar/);
     await userEvent.clear(habitual);
     await userEvent.type(habitual, '25');
-    const terminacion = screen.getByLabelText(/Terminación/);
+    const terminacion = editor.getByLabelText(/Terminación/);
     await userEvent.clear(terminacion);
     await userEvent.type(terminacion, '7249');
-    await userEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await userEvent.click(editor.getByRole('button', { name: 'Guardar cambios' }));
 
     await waitFor(() => expect(updateFinancialAccount).toHaveBeenCalledTimes(1));
     expect(updateFinancialAccount).toHaveBeenCalledWith('3', expect.objectContaining({
@@ -120,8 +126,10 @@ describe('Mi perfil: Cuentas y monedas, fechas de la tarjeta (ASC-10 CA6)', () =
   it('ASC-10 CA6: el editor de una cuenta que no es tarjeta no pide fechas de tarjeta', async () => {
     renderProfile();
     await userEvent.click(await screen.findByTestId('financial-account-1'));
-    expect(screen.queryByLabelText(/Día de corte/)).toBeNull();
-    expect(screen.queryByLabelText(/Día límite de pago/)).toBeNull();
-    expect(screen.queryByLabelText(/Día en que sueles pagar/)).toBeNull();
+    const editor = within(await screen.findByRole('dialog', { name: 'Editar cuenta' }));
+    expect(editor.getByLabelText(/Nombre/)).toBeInTheDocument();
+    expect(editor.queryByLabelText(/Día de corte/)).toBeNull();
+    expect(editor.queryByLabelText(/Día límite de pago/)).toBeNull();
+    expect(editor.queryByLabelText(/Día en que sueles pagar/)).toBeNull();
   });
 });

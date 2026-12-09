@@ -33,13 +33,13 @@ describe('financeService: flujo de caja con dólares (ASC-10)', () => {
     get.mockResolvedValue({ data: { data: { attributes: CASH_FLOW_ASC10_RAW } } });
     const res = await financeService.fetchCashFlow();
     expect(res.hasta_fin_de_mes).toMatchObject({
-      margen_libre: 9061600,
+      margen_libre: 11061600,
       formula: MARGEN_FORMULA,
       dolares_cop: 3476000,
       ingresos_esperados_usd: 600,
       ingresos_esperados_usd_cop: 2085600,
       ingresos_extraordinarios: 2000000,
-      ingresos: 3000000,
+      ingresos: 3000000, // sin extraordinarios: van aparte en ingresos_extraordinarios
       obligaciones: 800000,
       debito_tarjeta: 1200000,
     });

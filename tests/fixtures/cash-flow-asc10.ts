@@ -2,7 +2,9 @@
 //   pesos 2.500.000; USD 1.000 = 3.476.000; tarjeta por pagar 1.200.000 (7248 = 900.000, 1322 = 300.000);
 //   neto_total = 2.500.000 + 3.476.000 - 1.200.000 = 4.776.000; neto_solo_pesos = 2.500.000 - 1.200.000 = 1.300.000.
 //   GEM: 200 USD por jueves (17, 24 y 31 dic) = 695.200 COP cada uno; ingresos esperados en USD 600 = 2.085.600.
-//   Margen libre = 2.500.000 + 3.476.000 + 3.000.000 + 2.085.600 - 800.000 - 1.200.000 = 9.061.600.
+//   Extraordinario esperado: 2.000.000 el 20 dic. La API devuelve margen_libre.ingresos_esperados SIN los extraordinarios
+//   (3.000.000) y los entrega aparte en margen_libre.ingresos_extraordinarios; el valor los suma como un término más.
+//   Margen libre = 2.500.000 + 3.476.000 + 3.000.000 + 2.085.600 + 2.000.000 - 800.000 - 1.200.000 = 11.061.600.
 // Los tipos de ASC-10 aún no existen: se castea con `as unknown as CashFlow` (el constructor puede quitar el cast).
 import type { CashFlow } from '../../src/types/finance.types';
 
@@ -14,7 +16,7 @@ const gemRow = (fecha: string) => ({
 });
 
 const margen = {
-  valor: 9061600, formula: MARGEN_FORMULA,
+  valor: 11061600, formula: MARGEN_FORMULA,
   pesos_disponibles: 2500000, dolares_cop: 3476000,
   ingresos_esperados: 3000000, ingresos_esperados_usd: 600, ingresos_esperados_usd_cop: 2085600,
   ingresos_extraordinarios: 2000000, obligaciones_pendientes: 800000, debito_tarjeta: 1200000,

@@ -78,20 +78,33 @@ describe('CashFlowCard: neto y margen libre (ASC-10 CA7)', () => {
     expect(within(screen.getByTestId('cash-flow-neto-pesos')).getByText('Net, pesos only')).toBeInTheDocument();
   });
 
-  it('ASC-10 CA7: Margen libre muestra 9.061.600, la fórmula de la API y sus términos con dólares y USD esperado', () => {
+  it('ASC-10 CA7: Margen libre muestra 11.061.600, la fórmula de la API y sus términos con dólares y USD esperado', () => {
     render(<CashFlowCard data={CASH_FLOW_CONVERTIR_USD} />);
     const margen = screen.getByTestId('cash-flow-margen');
     expect(within(margen).getByText('Margen libre')).toBeInTheDocument();
-    expect(text(margen)).toContain('$ 9.061.600');
+    expect(text(margen)).toContain('$ 11.061.600');
     const formula = text(screen.getByTestId('cash-flow-margen-formula'));
     expect(formula).toContain(MARGEN_FORMULA);
     expect(formula).toMatch(/pesos disponibles.*\$ 2\.500\.000/i);
     expect(formula).toMatch(/dólares.*\$ 3\.476\.000/i);
     expect(formula).toMatch(/ingresos esperados.*\$ 3\.000\.000/i);
     expect(formula).toMatch(/USD esperados.*600,00 USD.*\$ 2\.085\.600/i);
-    expect(formula).toMatch(/extraordinarios.*\$ 2\.000\.000/i);
+    expect(formula).toMatch(/\+ Extraordinarios \$ 2\.000\.000/);
+    expect(formula).not.toMatch(/incluye/i);
     expect(formula).toMatch(/obligaciones.*\$ 800\.000/i);
     expect(formula).toMatch(/tarjeta por pagar.*\$ 1\.200\.000/i);
+  });
+
+  it('ASC-10 CA7: los extraordinarios son un término aparte: ingresos esperados 3.000.000 (sin ellos) + extraordinarios 2.000.000 (es y en)', () => {
+    const { unmount } = render(<CashFlowCard data={CASH_FLOW_CONVERTIR_USD} />);
+    const es = text(screen.getByTestId('cash-flow-margen-formula'));
+    expect(es).toMatch(/Ingresos esperados \$ 3\.000\.000 \+ Extraordinarios \$ 2\.000\.000/);
+    expect(es).not.toContain('$ 5.000.000');
+    unmount();
+    render(<CashFlowCard data={CASH_FLOW_CONVERTIR_USD} locale="en" />);
+    const en = text(screen.getByTestId('cash-flow-margen-formula'));
+    expect(en).toMatch(/Expected income .*3,000,000.* \+ Extraordinary .*2,000,000/);
+    expect(en).not.toMatch(/includes/i);
   });
 
   it('ASC-10 CA7: el margen libre en inglés rotula "Free margin"', () => {
