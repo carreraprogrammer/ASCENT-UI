@@ -1,0 +1,74 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--surface-card, var(--surface));
+  color: var(--text-on-surface, inherit);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.label {
+  font-size: 12px;
+  color: var(--text-on-surface-muted);
+}
+
+.value {
+  font-size: 20px;
+  font-family: var(--font-mono);
+}
+
+.hint {
+  font-size: 11px;
+  color: var(--text-on-surface-muted);
+}
+
+.line {
+  margin: 0;
+  font-size: 13px;
+}
+
+.list {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.days {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.days li {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 0;
+}
+
+.shortfall {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  color: var(--color-committed);
+  background: color-mix(in srgb, var(--color-committed) 12%, transparent);
+}
+
+.negative {
+  color: var(--color-committed);
+}

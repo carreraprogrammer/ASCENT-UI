@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { financeService } from '../services/financeService';
 import { useAgentUI } from '../contexts/AgentUIContext';
-import type { AgentInsight, CategoryResource, CompletenessResponse, Debt, RecurringObligation, SummaryResponse, Transaction, UserMilestone } from '../types/finance.types';
+import type { AgentInsight, CashFlow, CategoryResource, CompletenessResponse, Debt, RecurringObligation, SummaryResponse, Transaction, UserMilestone } from '../types/finance.types';
 import { buildCategoryLookup, buildBehaviorSignals, summarizeBehavior } from '../utils/financeBehavior';
 
 export const useDashboardData = () => {
@@ -14,6 +14,7 @@ export const useDashboardData = () => {
   const [monthTransactions, setMonthTransactions] = useState<Transaction[]>([]);
   const [categories, setCategories] = useState<CategoryResource[]>([]);
   const [milestones, setMilestones] = useState<UserMilestone[]>([]);
+  const [cashFlow, setCashFlow] = useState<CashFlow | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -36,6 +37,7 @@ export const useDashboardData = () => {
         insightResponse,
         completenessResponse,
         milestonesResponse,
+        cashFlowResponse,
       ] = await Promise.all([
         financeService.fetchDebts(),
         financeService.fetchPendingTransactions(),
@@ -45,6 +47,7 @@ export const useDashboardData = () => {
         financeService.fetchLatestInsight().catch(() => null),
         financeService.fetchCompleteness().catch(() => null),
         financeService.fetchMilestones().catch(() => []),
+        financeService.fetchCashFlow().catch(() => null),
       ]);
       setDebts(debtsResponse.data);
       setPending(pendingResponse.data);
@@ -54,6 +57,7 @@ export const useDashboardData = () => {
       setInsight(insightResponse);
       setCompleteness(completenessResponse);
       setMilestones(milestonesResponse);
+      setCashFlow(cashFlowResponse);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No fue posible cargar el resumen financiero.');
       setLoading(false);
@@ -86,6 +90,7 @@ export const useDashboardData = () => {
     monthTransactions,
     completeness,
     milestones,
+    cashFlow,
     loading,
     error,
     behaviorSummary,

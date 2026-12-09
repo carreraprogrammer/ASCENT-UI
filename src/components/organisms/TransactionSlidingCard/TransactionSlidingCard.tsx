@@ -3,7 +3,7 @@ import { IonIcon, IonItem, IonItemSliding } from '@ionic/react';
 import type { CategoryLookupItem } from '../../../utils/financeBehavior';
 import type { PaymentSource, Transaction } from '../../../types/finance.types';
 import { resolveNamedIcon } from '../BudgetWizard/iconRegistry';
-import { formatCurrencyCompact } from '../../../utils/formatCurrency';
+import { formatCurrencyCompact, formatCurrencyFull } from '../../../utils/formatCurrency';
 import { SlideActions } from '../../molecules/SlideActions';
 import type { SlideAction } from '../../molecules/SlideActions';
 import styles from './TransactionSlidingCard.module.css';
@@ -77,6 +77,7 @@ export const TransactionSlidingCard = ({ transaction, category, linkedLabel, onE
   const originalLabel = currency && currency !== 'COP' && originalAmount != null
     ? `${new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(originalAmount)} ${currency}`
     : null;
+  const copEquivalent = originalLabel ? `≈ ${formatCurrencyFull(transaction.attributes.amount)}` : null;
   const paymentLabel = transaction.attributes.payment_source
     ? paymentSourceLabels[transaction.attributes.payment_source]
     : null;
@@ -165,7 +166,10 @@ export const TransactionSlidingCard = ({ transaction, category, linkedLabel, onE
             </strong>
             {/* ASC-6: en otra moneda, el monto original junto al equivalente en COP. */}
             {originalLabel ? (
-              <span className={styles.originalAmount} data-testid="original-amount">{originalLabel}</span>
+              <span className={styles.originalAmount} data-testid="original-amount">
+                <span data-testid="usd-amount">{originalLabel}</span>{' '}
+                <span data-testid="cop-equivalent">{copEquivalent}</span>
+              </span>
             ) : null}
             {!isGrouped ? (
               <span className={`${styles.status} ${styles[`status_${status}`] ?? ''}`}>
