@@ -67,3 +67,11 @@ export const formatCurrencyFull = (
     mode: 'full',
     maximumFractionDigits: options.maximumFractionDigits ?? 0,
   });
+
+// Monto en moneda extranjera: dos decimales y el código ("850,00 USD"). El locale por defecto es es-CO.
+export const formatForeignAmount = (amount: number, code: string, locale: string = DEFAULT_LOCALE): string =>
+  `${new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount)} ${code}`;
+
+// Tasa de cambio (TRM): dos decimales con separadores es-CO ("4.000,00").
+export const formatTrm = (rate: number, locale: string = DEFAULT_LOCALE): string =>
+  new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(rate);

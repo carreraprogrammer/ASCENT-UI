@@ -1,5 +1,5 @@
 import type { CashFlow } from '../../../types/finance.types';
-import { formatCurrencyFull } from '../../../utils/formatCurrency';
+import { formatCurrencyFull, formatForeignAmount } from '../../../utils/formatCurrency';
 import styles from './CashFlowCard.module.css';
 
 // ASC-8/ASC-10: flujo de caja siempre visible. Pesos disponibles y Neto van separados; Neto suma los
@@ -101,8 +101,7 @@ export const CashFlowCard = ({ data, locale = 'es' }: CashFlowCardProps) => {
   const t = TEXTS[locale];
   const { tarjeta_por_pagar: tarjeta, dolares, hasta_fin_de_mes: fin, faltante, titular } = data;
 
-  const usd = (n: number) =>
-    `${new Intl.NumberFormat(t.numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)} USD`;
+  const usd = (n: number) => formatForeignAmount(n, 'USD', t.numberLocale);
 
   // Cifras de la fórmula del margen: en inglés con separadores de miles en-US.
   const fcop = (n: number) =>

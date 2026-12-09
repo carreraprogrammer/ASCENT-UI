@@ -30,6 +30,7 @@ import { SheetModal } from '../../molecules/SheetModal';
 import { resolveNamedIcon } from '../../organisms/BudgetWizard/iconRegistry';
 import { useDashboardData } from '../../../hooks/useDashboardData';
 import { useDesktopLayout } from '../../../hooks/useDesktopLayout';
+import { BalanceStrip, cashFlowToBalances } from '../../organisms/BalanceStrip';
 import { DashboardDesktop } from './DashboardDesktop';
 import { useAuthStore } from '../../../store/authStore';
 import { financeService } from '../../../services/financeService';
@@ -717,7 +718,7 @@ const CustomizeSheet = ({ isOpen, widgets, onChange, onClose, onReset }: {
 // DASHBOARD CONTENT
 // ──────────────────────────────────────────────────────────────────────────
 export const DashboardContent = () => {
-  const { summary, completeness, loading, error, reload, monthTransactions, pending, categoryLookup } = useDashboardData();
+  const { summary, completeness, loading, error, reload, monthTransactions, pending, categoryLookup, cashFlow } = useDashboardData();
   const history = useHistory();
   const [modal, setModal] = useState<'flow' | 'obl' | 'burn' | 'ascent' | null>(null);
   const [customizeOpen, setCustomizeOpen] = useState(false);
@@ -757,9 +758,11 @@ export const DashboardContent = () => {
 
   const [pendingCount, setPendingCount] = useState(0);
   useEffect(() => {
+    let active = true;
     financeService.fetchPendingTransactions()
-      .then((res) => setPendingCount(res.data.length))
-      .catch(() => setPendingCount(0));
+      .then((res) => { if (active) setPendingCount(res.data.length); })
+      .catch(() => { if (active) setPendingCount(0); });
+    return () => { active = false; };
   }, [dataVersion]);
 
   // ── Date calculations ──
@@ -829,6 +832,7 @@ export const DashboardContent = () => {
           onOpenFlow={() => setModal('flow')} onOpenObligations={() => setModal('obl')}
           onCustomize={() => setCustomizeOpen(true)}
           planNotice={hasPlanPendingConfirmation ? { label: `Tu plan de ${planMonthLabel} está listo para revisar.`, onReview: () => history.push('/budgets') } : null}
+          balances={<BalanceStrip {...cashFlowToBalances(cashFlow)} />}
           show={{ status: on('status'), ascent: on('ascent'), stats: on('stats'), obligations: on('obligations'), txns: on('txns') }}
         />
         {modals}
@@ -890,7 +894,10 @@ export const DashboardContent = () => {
             })() : (
               <div className={styles.d2Scroll}>
                 {widgets.filter((w) => w.visible).map((w) => (
-                  <div key={w.id}>{renderWidget(w.id)}</div>
+                  <div key={w.id}>
+                    {renderWidget(w.id)}
+                    {w.id === 'status' ? <BalanceStrip {...cashFlowToBalances(cashFlow)} /> : null}
+                  </div>
                 ))}
               </div>
             )}
