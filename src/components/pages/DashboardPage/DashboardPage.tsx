@@ -35,7 +35,6 @@ import { useAuthStore } from '../../../store/authStore';
 import { financeService } from '../../../services/financeService';
 import pageStyles from '../FinancePage.module.css';
 import { Climber } from '../../atoms/Climber';
-import { CashFlowCard } from '../../organisms/CashFlowCard';
 import styles from './DashboardPage.module.css';
 
 // ── Legible money formatter — clean amounts, no "mil" clutter ──────────────
@@ -718,7 +717,7 @@ const CustomizeSheet = ({ isOpen, widgets, onChange, onClose, onReset }: {
 // DASHBOARD CONTENT
 // ──────────────────────────────────────────────────────────────────────────
 export const DashboardContent = () => {
-  const { summary, completeness, loading, error, reload, monthTransactions, pending, categoryLookup, cashFlow } = useDashboardData();
+  const { summary, completeness, loading, error, reload, monthTransactions, pending, categoryLookup } = useDashboardData();
   const history = useHistory();
   const [modal, setModal] = useState<'flow' | 'obl' | 'burn' | 'ascent' | null>(null);
   const [customizeOpen, setCustomizeOpen] = useState(false);
@@ -820,7 +819,6 @@ export const DashboardContent = () => {
     const tail = nextIncomeLabel === 'quincena' ? 'hasta la quincena' : 'hasta el próximo ingreso';
     return (
       <>
-        {cashFlow ? <div className={styles.cashFlowSlot}><CashFlowCard data={cashFlow} /></div> : null}
         <DashboardDesktop
           greeting={`${greeting}${firstName ? `, ${firstName}` : ''}`}
           summary={summary} loading={loading} error={error} onRetry={() => void reload()} onReload={() => void reload()}
@@ -850,9 +848,6 @@ export const DashboardContent = () => {
       <section className={pageStyles.stack}>
         {loading ? <div className={pageStyles.centeredState}><Spinner size="lg" /></div> : null}
         {error ? <ErrorState message={error} onRetry={() => void reload()} /> : null}
-
-        {/* ASC-8: el flujo de caja siempre visible, aunque el resumen del mes aún no cargue. */}
-        {cashFlow ? <CashFlowCard data={cashFlow} /> : null}
 
         {!loading && !error && summary ? (
           <>
